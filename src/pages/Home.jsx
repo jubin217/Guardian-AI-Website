@@ -9,6 +9,7 @@ export default function Home() {
   const { currentUser } = useAuth();
   const [activeEmergency, setActiveEmergency] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -31,6 +32,11 @@ export default function Home() {
       } else {
         setActiveEmergency(null);
       }
+      setLoading(false);
+      setError(null);
+    }, (err) => {
+      console.error("Firestore Error:", err);
+      setError(err.message);
       setLoading(false);
     });
 
@@ -87,6 +93,13 @@ export default function Home() {
           <div className="animate-pulse flex flex-col items-center z-10">
             <div className="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin mb-4 shadow-[0_0_20px_rgba(59,130,246,0.3)]" />
             <p className="text-primary font-medium tracking-wide">Connecting to AI Core...</p>
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center z-10 text-center max-w-md">
+            <AlertTriangle className="w-16 h-16 text-danger mb-4 opacity-80" />
+            <p className="text-danger font-bold text-xl mb-2">Connection Error</p>
+            <p className="text-gray-400 text-sm">{error}</p>
+            <p className="text-gray-500 text-xs mt-4">Check your Firebase Firestore Database Rules.</p>
           </div>
         ) : !activeEmergency ? (
           <motion.div 
