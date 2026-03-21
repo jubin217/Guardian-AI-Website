@@ -1,0 +1,10 @@
+# IMPORTANT: The Guardian AI website is a NodeJS/React application (not Python)!
+# Please DO NOT use `pip install -r requirements.txt`.
+#
+# To install the dependencies and run the project, you must have Node.js installed.
+# 
+# Please run the following commands in your terminal:
+# 1. npm install
+# 2. npm run dev
+#
+# Please read the README.md for complete instructions.

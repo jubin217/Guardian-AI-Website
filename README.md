@@ -1,16 +1,32 @@
-# React + Vite
+# Guardian AI Web Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the highly secure, beautifully crafted React (Vite) frontend for the Guardian AI Real-Time Anomaly Detection System.
 
-Currently, two official plugins are available:
+## 🚀 Getting Started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Prerequisites
 
-## React Compiler
+You will need **Node.js** (v18 or higher) installed on your system. 
+*Note: Because this is a Javascript React application, it utilizes `package.json` instead of a Python `requirements.txt` for managing dependencies.*
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Installation & Running
 
-## Expanding the ESLint configuration
+1. **Clone the repository** (or download this folder).
+2. **Open a terminal** inside this folder.
+3. **Install the dependencies**:
+   ```bash
+   npm install
+   ```
+4. **Start the local development server**:
+   ```bash
+   npm run dev
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The application will start, and the terminal will output a local URL (e.g., `http://localhost:5173`) where you can view the application in your browser.
+
+### ⚙️ Build for Production
+To build the responsive standalone Progressive Web App (PWA) with React Three Fiber models:
+```bash
+npm run build
+```
+This will compile the optimized, production-ready files into the `/dist` directory.
