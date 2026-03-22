@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { Home, BarChart2, User, LogOut, ShieldAlert, Menu, X } from "lucide-react";
+import { Home, BarChart2, User, LogOut, ShieldAlert, Menu, X, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -10,7 +10,8 @@ export default function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigation = [
-    { name: "Dashboard", href: "/dashboard", icon: Home },
+    { name: "Home", href: "/", icon: Home },
+    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Statistics", href: "/statistics", icon: BarChart2 },
     { name: "Profile", href: "/profile", icon: User },
   ];

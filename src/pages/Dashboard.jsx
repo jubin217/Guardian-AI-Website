@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, limit } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, limit, doc, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { ShieldAlert, ShieldCheck, AlertTriangle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,6 +10,29 @@ export default function Home() {
   const [activeEmergency, setActiveEmergency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const handleAcknowledge = async () => {
+    if (!activeEmergency || !currentUser) return;
+    try {
+      const docRef = doc(db, "users", currentUser.uid, "emergencies", activeEmergency.id);
+      await updateDoc(docRef, { status: "resolved" });
+    } catch (err) {
+      console.error("Failed to acknowledge emergency:", err);
+    }
+  };
+
+  const handleTestEmergency = async () => {
+    if (!currentUser) return;
+    try {
+      await addDoc(collection(db, "users", currentUser.uid, "emergencies"), {
+        reason: "Test Local Emergency Alert",
+        status: "active",
+        timestamp: serverTimestamp()
+      });
+    } catch (err) {
+      console.error("Test trigger failed:", err);
+    }
+  };
 
   useEffect(() => {
     if (!currentUser) return;
@@ -76,6 +99,12 @@ export default function Home() {
                   <span>ID: {activeEmergency.id.slice(0, 8)}</span>
                   <span>{activeEmergency.timestamp ? activeEmergency.timestamp.toDate().toLocaleTimeString() : "Now"}</span>
                 </div>
+                <button 
+                  onClick={handleAcknowledge}
+                  className="w-full mt-8 flex items-center justify-center py-4 bg-red-600 text-white font-bold rounded-xl hover:bg-red-500 hover:scale-[1.02] transition-all shadow-[0_0_30px_rgba(239,68,68,0.5)] tracking-widest text-lg"
+                >
+                  ACKNOWLEDGE & DISMISS
+                </button>
               </div>
               
             </div>
@@ -120,6 +149,12 @@ export default function Home() {
             <p className="text-gray-400 max-w-lg text-lg leading-relaxed mix-blend-screen">
               All sensors operational. Guardian AI is actively monitoring the environment for anomalies in real-time.
             </p>
+            <button 
+              onClick={handleTestEmergency}
+              className="mt-8 px-6 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-danger/20 hover:text-danger hover:border-danger/30 transition-all text-sm font-medium text-gray-400 tracking-wider shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"
+            >
+              TRIGGER TEST ALERT
+            </button>
           </motion.div>
         ) : null}
 
