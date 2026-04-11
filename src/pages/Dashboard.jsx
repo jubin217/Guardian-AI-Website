@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, query, orderBy, onSnapshot, limit, doc, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
-import { ShieldAlert, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ShieldAlert, ShieldCheck, AlertTriangle, Video, X, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -10,6 +10,8 @@ export default function Home() {
   const [activeEmergency, setActiveEmergency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isLiveFeedOpen, setIsLiveFeedOpen] = useState(false);
+  const [piIpAddress, setPiIpAddress] = useState("localhost");
 
   const handleAcknowledge = async () => {
     if (!activeEmergency || !currentUser) return;
@@ -68,6 +70,68 @@ export default function Home() {
 
   return (
     <div className="h-full flex flex-col relative w-full">
+      <AnimatePresence>
+        {isLiveFeedOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", bounce: 0.4 }}
+            className="absolute inset-0 z-40 bg-black/90 backdrop-blur-3xl rounded-3xl p-6 md:p-12 flex flex-col items-center justify-center border border-white/10 overflow-hidden shadow-2xl"
+          >
+            <button 
+              onClick={() => setIsLiveFeedOpen(false)}
+              className="absolute top-6 right-6 p-3 bg-white/5 hover:bg-danger/20 rounded-full transition-colors text-gray-400 hover:text-white border border-white/5 hover:border-danger/30"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full max-w-4xl mb-6 gap-4">
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center justify-center px-4 py-2 bg-red-500/10 rounded-full border border-red-500/30">
+                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse mr-2 shadow-[0_0_10px_rgba(239,68,68,0.8)]" />
+                  <span className="text-red-400 font-bold tracking-widest text-sm uppercase">Live</span>
+                </div>
+                <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Camera Feed</h2>
+              </div>
+              <div className="flex items-center space-x-3 bg-white/5 p-2 px-4 rounded-xl border border-white/10 lg:w-auto w-full transition-all focus-within:border-primary/50 focus-within:shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                <Settings className="w-5 h-5 text-gray-500" />
+                <input 
+                  type="text" 
+                  value={piIpAddress}
+                  onChange={(e) => setPiIpAddress(e.target.value)}
+                  className="bg-transparent border-none text-gray-300 text-sm focus:outline-none w-full lg:w-32 tracking-wider"
+                  placeholder="Local IP"
+                />
+              </div>
+            </div>
+
+            <div className="w-full max-w-4xl aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative flex items-center justify-center">
+              <img 
+                src={`http://${piIpAddress}:5000/video_feed`}
+                alt="Live Camera Feed"
+                className="w-full h-full object-contain bg-[#0a0f1c]"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'flex';
+                }}
+                onLoad={(e) => {
+                  e.target.style.display = 'block';
+                  e.target.nextSibling.style.display = 'none';
+                }}
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 gap-4" style={{ display: 'none' }}>
+                <Video className="w-16 h-16 opacity-30 animate-pulse" />
+                <p className="text-lg">Waiting for hardware stream from <strong className="text-gray-300">{piIpAddress}:5000</strong>...</p>
+                <div className="max-w-md text-center opacity-70 p-4 bg-white/5 rounded-xl border border-white/5 mt-2">
+                  <p className="text-sm leading-relaxed">If the stream does not load, ensure `python main.py` is actively running on the Raspberry Pi and that you have entered its local IP Address correctly above.</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {activeEmergency && (
           <motion.div
@@ -149,12 +213,22 @@ export default function Home() {
             <p className="text-gray-400 max-w-lg text-lg leading-relaxed mix-blend-screen">
               All sensors operational. Guardian AI is actively monitoring the environment for anomalies in real-time.
             </p>
-            <button 
-              onClick={handleTestEmergency}
-              className="mt-8 px-6 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-danger/20 hover:text-danger hover:border-danger/30 transition-all text-sm font-medium text-gray-400 tracking-wider shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"
-            >
-              TRIGGER TEST ALERT
-            </button>
+            <div className="flex flex-col sm:flex-row gap-4 items-center">
+              <button 
+                onClick={() => setIsLiveFeedOpen(true)}
+                className="mt-8 px-8 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] hover:shadow-[0_0_30px_rgba(59,130,246,0.5)] flex items-center tracking-wider"
+              >
+                <Video className="w-5 h-5 mr-3" />
+                VIEW LIVE STREAM
+              </button>
+              
+              <button 
+                onClick={handleTestEmergency}
+                className="sm:mt-8 px-6 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-danger/20 hover:text-danger hover:border-danger/30 transition-all text-sm font-medium text-gray-400 tracking-wider shadow-[0_0_15px_rgba(255,255,255,0.05)] hover:shadow-[0_0_20px_rgba(239,68,68,0.2)]"
+              >
+                TRIGGER TEST ALERT
+              </button>
+            </div>
           </motion.div>
         ) : null}
 
